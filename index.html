@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' http: https: ws: wss:; form-action 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="One Works parametric Mobius icon generator and preview."
+    />
+    <title>One Works Icon</title>
+  </head>
+  <body>
+    <div class="themeSwitcher" aria-label="主题">
+      <button
+        class="themeButton"
+        type="button"
+        data-theme-option="metal"
+        aria-label="金属主题"
+        aria-pressed="true"
+        title="金属"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 8.5 12 4l8 4.5-8 4.5-8-4.5Z" />
+          <path d="m4 13 8 4.5 8-4.5" />
+          <path d="m4 17.5 8 4.5 8-4.5" />
+        </svg>
+      </button>
+      <button
+        class="themeButton"
+        type="button"
+        data-theme-option="industrial"
+        aria-label="工业主题"
+        aria-pressed="false"
+        title="工业"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
+        </svg>
+      </button>
+      <button
+        class="themeButton"
+        type="button"
+        data-theme-option="matrix"
+        aria-label="矩阵主题"
+        aria-pressed="false"
+        title="矩阵"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 4v16M12 4v16M18 4v16" />
+          <path d="M6 6h.01M6 12h.01M6 18h.01M12 9h.01M12 15h.01M18 7h.01M18 13h.01M18 20h.01" />
+        </svg>
+      </button>
+      <button
+        class="themeButton"
+        type="button"
+        data-theme-option="linear"
+        aria-label="线性主题"
+        aria-pressed="false"
+        title="线性"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4.7 8.2c2.2-3.1 5.1-3.1 7.3 0l2.3 3.2c2.2 3.1 5.1 3.1 7.3 0" />
+          <path d="M19.3 15.8c-2.2 3.1-5.1 3.1-7.3 0l-2.3-3.2c-2.2-3.1-5.1-3.1-7.3 0" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="topActions" aria-label="页面操作">
+      <a
+        class="iconButton githubButton"
+        href="https://github.com/oneworks-ai/icon"
+        target="_blank"
+        rel="noreferrer"
+        aria-label="打开 GitHub 仓库"
+        title="GitHub"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.02c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.57-.29-5.28-1.29-5.28-5.72 0-1.26.45-2.3 1.19-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.18 1.19a10.98 10.98 0 0 1 5.78 0c2.21-1.5 3.18-1.19 3.18-1.19.63 1.6.23 2.78.11 3.07.74.81 1.19 1.85 1.19 3.11 0 4.45-2.71 5.43-5.3 5.72.42.36.79 1.07.79 2.16v3.02c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5Z"
+          />
+        </svg>
+      </a>
+      <button
+        class="iconButton fullscreenToggle"
+        type="button"
+        data-fullscreen
+        aria-label="进入全屏渲染模式"
+        aria-pressed="false"
+        title="进入全屏渲染"
+      >
+        <svg class="fullscreenEnterIcon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5" />
+        </svg>
+        <svg class="fullscreenExitIcon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />
+        </svg>
+      </button>
+      <button
+        class="iconButton pageDownload"
+        type="button"
+        data-download-all
+        aria-label="下载全部图标包"
+        title="下载全部图标包"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+        </svg>
+        <span class="downloadProgress" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <div class="appearanceSwitcher" aria-label="系统配色" aria-expanded="false">
+      <button
+        class="appearanceButton"
+        type="button"
+        data-appearance-option="system"
+        aria-label="跟随系统配色"
+        aria-pressed="true"
+        title="系统"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="13" rx="2" />
+          <path d="M8 21h8M12 17v4" />
+        </svg>
+      </button>
+      <button
+        class="appearanceButton"
+        type="button"
+        data-appearance-option="light"
+        aria-label="亮色配色"
+        aria-pressed="false"
+        title="亮色"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2M20 12h2m-2.93-7.07-1.41 1.41M6.34 17.66l-1.41 1.41" />
+        </svg>
+      </button>
+      <button
+        class="appearanceButton"
+        type="button"
+        data-appearance-option="dark"
+        aria-label="暗色配色"
+        aria-pressed="false"
+        title="暗色"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.5 14.2A7.8 7.8 0 0 1 9.8 3.5 8.4 8.4 0 1 0 20.5 14.2Z" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="controls" aria-label="展示控制">
+      <label class="switch" title="背景">
+        <input data-background type="checkbox" checked aria-label="背景" />
+        <span class="switchTrack" aria-hidden="true">
+          <svg class="switchIcon" viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="m6 16 4-4 3 3 3-4 2 3" />
+          </svg>
+        </span>
+      </label>
+      <label class="switch" title="运动">
+        <input data-motion type="checkbox" checked aria-label="运动" />
+        <span class="switchTrack" aria-hidden="true">
+          <svg class="switchIcon" viewBox="0 0 24 24">
+            <path d="M5 12a7 7 0 0 1 12-5M17 7V3h4M19 12a7 7 0 0 1-12 5M7 17v4H3" />
+          </svg>
+        </span>
+      </label>
+      <label class="switch" title="随机">
+        <input data-random type="checkbox" checked aria-label="随机" />
+        <span class="switchTrack" aria-hidden="true">
+          <svg class="switchIcon" viewBox="0 0 24 24">
+            <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+          </svg>
+        </span>
+      </label>
+      <label class="switch" title="阴影">
+        <input data-shadow type="checkbox" checked aria-label="阴影" />
+        <span class="switchTrack" aria-hidden="true">
+          <svg class="switchIcon" viewBox="0 0 24 24">
+            <path d="M6 8a6 6 0 0 1 10.6-3.8M18 8a6 6 0 0 1-6 6H6M8 18h9M12 21h6" />
+          </svg>
+        </span>
+      </label>
+      <button
+        class="iconButton controlDownload"
+        type="button"
+        data-download-current
+        aria-label="下载当前图片"
+        title="下载当前图片"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+        </svg>
+      </button>
+    </div>
+
+    <main class="stage">
+      <section class="panel">
+        <div class="loaderSet">
+          <div data-icon-preview aria-label="One Works icon preview"></div>
+        </div>
+      </section>
+    </main>
+
+    <p class="statusMessage" data-status aria-live="polite"></p>
+    <script type="module" src="/site/main.ts"></script>
+  </body>
+</html>

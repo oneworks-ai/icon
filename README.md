@@ -1,6 +1,13 @@
 # @oneworks/icon
 
+[简体中文](./README.zh-Hans.md)
+
 One Works icon runtime package.
+
+## Development site
+
+Run `pnpm dev` to open the standalone single-icon preview and export workspace. Use `pnpm build:site` to
+verify its static GitHub Pages build.
 
 ## Exports
 
@@ -9,6 +16,12 @@ One Works icon runtime package.
 - `@oneworks/icon/svg`: static SVG renderer
 - `@oneworks/icon/loader`: lightweight browser mount helper
 - `@oneworks/icon/presets`: shared theme, mode, and default constants
+
+## Themes
+
+`metal`, `industrial`, `matrix`, and `linear` are available. The `linear` theme renders the animated
+Möbius geometry as a flat single-color ribbon with a contrasting outer border and no gradients or
+material texture.
 
 ## Browser Loader
 
