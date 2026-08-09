@@ -1,10 +1,22 @@
 import { describe, expect, it } from 'vitest'
 
+import {
+  resolveOneWorksRelayBrandProfile,
+  resolveOneWorksRelayBrandTheme
+} from '../src/brand-profile.js'
 import { createMobiusCore, createSeededRandom, normalizeSeed } from '../src/core.js'
 import { ONEWORKS_ICON_THEMES, normalizeIconTheme } from '../src/presets.js'
 import { createMobiusSvg } from '../src/svg.js'
 
 describe('@oneworks/icon core', () => {
+  it('uses the shared Relay brand profile', () => {
+    expect(resolveOneWorksRelayBrandProfile('https://vc.oneworks.cloud')).toBe('vercel')
+    expect(resolveOneWorksRelayBrandProfile('preview.vercel.app')).toBe('vercel')
+    expect(resolveOneWorksRelayBrandProfile('https://cf.oneworks.cloud')).toBe('cloudflare')
+    expect(resolveOneWorksRelayBrandTheme('https://vc.oneworks.cloud')).toBe('matrix')
+    expect(resolveOneWorksRelayBrandTheme(undefined)).toBe('industrial')
+  })
+
   it('normalizes externally supplied seeds', () => {
     expect(normalizeSeed(' one works! 2026 ')).toBe('oneworks2026')
     expect(normalizeSeed('')).toBeNull()
