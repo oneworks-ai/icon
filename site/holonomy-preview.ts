@@ -43,21 +43,66 @@ interface Projection {
   rotate: (point: HolonomyVector) => HolonomyVector
 }
 
-interface HolonomyPalette {
+export interface HolonomyPalette {
   accent: string
   background: string
+  groundFade: readonly [string, string, string]
   gridBack: string
   gridFront: string
+  pathStops: readonly (readonly [number, string])[]
+  shadowColor: string
+  shadowFill: string
   sphereEdge: string
 }
 
-const HOLO_PALETTE: HolonomyPalette = {
+const DARK_HOLO_PALETTE: HolonomyPalette = {
   accent: '#FFFFFF',
   background: '#000000',
+  groundFade: [
+    'rgba(255, 255, 255, 0)',
+    'rgba(255, 255, 255, .13)',
+    'rgba(255, 255, 255, .28)'
+  ],
   gridBack: '#343434',
   gridFront: 'rgba(255, 255, 255, .38)',
+  pathStops: [
+    [0, '#FFFFFF'],
+    [0.2, '#69F6FF'],
+    [0.46, '#8170FF'],
+    [0.7, '#FF70DD'],
+    [0.88, '#FFD276'],
+    [1, '#FFFFFF']
+  ],
+  shadowColor: 'rgba(0, 0, 0, .72)',
+  shadowFill: 'rgba(0, 0, 0, .45)',
   sphereEdge: 'rgba(255, 255, 255, .28)'
 }
+
+const LIGHT_HOLO_PALETTE: HolonomyPalette = {
+  accent: '#111111',
+  background: '#FFFFFF',
+  groundFade: [
+    'rgba(0, 0, 0, 0)',
+    'rgba(0, 0, 0, .14)',
+    'rgba(0, 0, 0, .3)'
+  ],
+  gridBack: 'rgba(0, 0, 0, .2)',
+  gridFront: 'rgba(0, 0, 0, .5)',
+  pathStops: [
+    [0, '#111827'],
+    [0.2, '#008F9E'],
+    [0.46, '#6046E8'],
+    [0.7, '#D63FB2'],
+    [0.88, '#D88B18'],
+    [1, '#111827']
+  ],
+  shadowColor: 'rgba(0, 0, 0, .2)',
+  shadowFill: 'rgba(0, 0, 0, .1)',
+  sphereEdge: 'rgba(0, 0, 0, .36)'
+}
+
+export const resolveHolonomyPalette = (mode: OneWorksIconMode): HolonomyPalette =>
+  mode === 'dark' ? DARK_HOLO_PALETTE : LIGHT_HOLO_PALETTE
 
 export const mountHolonomyPreview = (
   host: HTMLElement,
@@ -162,16 +207,16 @@ const drawHolonomyFrame = (
   options: HolonomyPreviewOptions,
   time: number
 ): void => {
-  const palette = HOLO_PALETTE
+  const palette = resolveHolonomyPalette(options.mode)
   const sphereRotation = options.motion ? time / 18000 * Math.PI * 2 : 0
   const projection = createProjection(camera, sphereRotation)
-  const pathStroke = createPathGradient(context, time, options.motion)
+  const pathStroke = createPathGradient(context, palette, time, options.motion)
 
   context.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
   backdropContext.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
   drawBackground(backdropContext, palette, options)
-  drawGroundGrid(backdropContext, options.fullscreen ? FULLSCREEN_ICON_SCALE : 1)
-  drawGroundShadow(context, options)
+  drawGroundGrid(backdropContext, palette, options.fullscreen ? FULLSCREEN_ICON_SCALE : 1)
+  drawGroundShadow(context, palette, options)
 
   const grid = createSphereGrid(projection)
   drawCurveCollection(context, grid, false, palette.gridBack, 1.45, [9, 13])
@@ -193,22 +238,19 @@ const drawBackground = (
 
 const createPathGradient = (
   context: CanvasRenderingContext2D,
+  palette: HolonomyPalette,
   time: number,
   motion: boolean
 ): CanvasGradient => {
   const rotation = motion ? time / 9000 * Math.PI * 2 : 0
   const gradient = context.createConicGradient(rotation, CENTER, CENTER)
-  gradient.addColorStop(0, '#FFFFFF')
-  gradient.addColorStop(0.2, '#69F6FF')
-  gradient.addColorStop(0.46, '#8170FF')
-  gradient.addColorStop(0.7, '#FF70DD')
-  gradient.addColorStop(0.88, '#FFD276')
-  gradient.addColorStop(1, '#FFFFFF')
+  for (const [offset, color] of palette.pathStops) gradient.addColorStop(offset, color)
   return gradient
 }
 
 const drawGroundGrid = (
   context: CanvasRenderingContext2D,
+  palette: HolonomyPalette,
   gravityScale: number
 ): void => {
   const horizonY = 650
@@ -233,9 +275,9 @@ const drawGroundGrid = (
     ]
   }
   const groundFade = context.createLinearGradient(0, clipTop, 0, CANVAS_SIZE)
-  groundFade.addColorStop(0, 'rgba(255, 255, 255, 0)')
-  groundFade.addColorStop(0.34, 'rgba(255, 255, 255, .13)')
-  groundFade.addColorStop(1, 'rgba(255, 255, 255, .28)')
+  groundFade.addColorStop(0, palette.groundFade[0])
+  groundFade.addColorStop(0.34, palette.groundFade[1])
+  groundFade.addColorStop(1, palette.groundFade[2])
 
   context.save()
   context.beginPath()
@@ -267,15 +309,16 @@ const drawGroundGrid = (
 
 const drawGroundShadow = (
   context: CanvasRenderingContext2D,
+  palette: HolonomyPalette,
   options: HolonomyPreviewOptions
 ): void => {
   if (!options.shadow) return
   context.save()
   context.beginPath()
   context.ellipse(CENTER, 794, 232, 48, 0, 0, Math.PI * 2)
-  context.fillStyle = 'rgba(0, 0, 0, .45)'
+  context.fillStyle = palette.shadowFill
   context.shadowBlur = 42
-  context.shadowColor = 'rgba(0, 0, 0, .72)'
+  context.shadowColor = palette.shadowColor
   context.fill()
   context.restore()
 }

@@ -11,7 +11,8 @@ The Holonomy concept is a site-only visual prototype. Keep its geometry and Canv
 ## Visual contract
 
 - The sphere is transparent. It has no material fill, atmosphere glow or arrow glyphs.
-- The background is pure black. Front grid lines are translucent white; rear grid lines are dark, static dashes.
+- Dark mode uses pure black with translucent white front lines and dark dashed rear lines. Light mode uses pure white with black front lines and lighter dashed rear lines.
+- The spectral path has separate dark- and light-mode stops so its full loop stays legible without relying on a CSS inversion filter.
 - The closed path and its vertices stay fully opaque through a rotation. A conic color gradient rotates independently around the sphere center.
 - Motion uses an 18-second sphere revolution and a 9-second gradient revolution. Reduced-motion or the disabled motion control freezes both.
 - The ground plane is an extended perspective grid deformed by a continuous Gaussian gravity well centered beneath the sphere. The distant plane stays fixed while the local well follows the fullscreen icon scale.
