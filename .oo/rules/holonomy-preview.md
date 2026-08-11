@@ -20,6 +20,7 @@ The Holonomy concept is a site-only visual prototype. Keep its geometry and Canv
 - The ground plane is an extended perspective grid deformed by a continuous Gaussian gravity well centered beneath the sphere. Keep the horizon and clipping plane independent from the well center so distant lines remain spread out instead of collapsing into the contact area.
 - The Gaussian center uses an independent 292-pixel logical radius below the canvas center. Do not derive it from the sphere radius: changing icon presence must not drag the tuned gravity grid vertically.
 - Do not add an opaque ground-shadow ellipse beneath the sphere. It obscures the gravity grid and duplicates the depth cue already supplied by the well deformation.
+- The background control owns the complete backdrop layer. Turning it off removes both the flat field and gravity grid, leaving only the transparent sphere and closed path in previews and exports.
 
 ## Layering and export
 
