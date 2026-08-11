@@ -210,7 +210,9 @@ const drawHolonomyFrame = (
   context.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
   backdropContext.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
   drawBackground(backdropContext, palette, options)
-  drawGroundGrid(backdropContext, palette, options.fullscreen ? FULLSCREEN_ICON_SCALE : 1)
+  if (options.background) {
+    drawGroundGrid(backdropContext, palette, options.fullscreen ? FULLSCREEN_ICON_SCALE : 1)
+  }
 
   const grid = createSphereGrid(projection)
   drawCurveCollection(context, grid, false, palette.gridBack, 1.45, [9, 13])
