@@ -16,7 +16,15 @@ import type {
   OneWorksIconTheme
 } from '../src/types.js'
 
-import { mountHolonomyPreview } from './holonomy-preview.js'
+import {
+  mountHolonomyPreview,
+  normalizeHolonomyFlatAccent,
+  normalizeHolonomyPreviewStyle
+} from './holonomy-preview.js'
+import type {
+  HolonomyFlatAccent,
+  HolonomyPreviewStyle
+} from './holonomy-preview.js'
 
 const PACKAGE_SIZE = 1024
 const PACKAGE_MODES = ['light', 'dark'] as const satisfies readonly OneWorksIconMode[]
@@ -51,6 +59,12 @@ const params = new URLSearchParams(window.location.search)
 let product = normalizeIconProduct(params.get('product'))
 let appearance = normalizeIconAppearance(params.get('appearance') ?? DEFAULT_ICON_APPEARANCE)
 let theme = normalizeIconTheme(params.get('theme') ?? DEFAULT_ICON_THEME)
+let holonomyStyle: HolonomyPreviewStyle = normalizeHolonomyPreviewStyle(
+  params.get('holonomyStyle') ?? params.get('style')
+)
+let holonomyFlatAccent: HolonomyFlatAccent = normalizeHolonomyFlatAccent(
+  params.get('flatAccent') ?? params.get('triangle')
+)
 let background = parseBooleanParam(params.get('background') ?? params.get('bg'), true)
 let motion = parseBooleanParam(params.get('motion'), true)
 let random = parseBooleanParam(params.get('random'), !params.has('seed'))
@@ -66,6 +80,9 @@ const themeSwitcher = requireElement<HTMLElement>('.themeSwitcher')
 const appearanceSwitcher = requireElement<HTMLElement>('.appearanceSwitcher')
 const appearanceButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-appearance-option]'))
 const themeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-option]'))
+const holonomyStyleButtons = Array.from(
+  document.querySelectorAll<HTMLButtonElement>('[data-holonomy-style-option]')
+)
 const backgroundToggle = requireElement<HTMLInputElement>('[data-background]')
 const motionToggle = requireElement<HTMLInputElement>('[data-motion]')
 const randomToggle = requireElement<HTMLInputElement>('[data-random]')
@@ -101,6 +118,7 @@ seed = handle.seed
 const holonomyHandle = mountHolonomyPreview(holonomyPreviewHost, {
   active: product === 'holonomy',
   background,
+  flatAccent: holonomyFlatAccent,
   fullscreen,
   mode: appearance === 'light' || appearance === 'dark'
     ? appearance
@@ -110,7 +128,8 @@ const holonomyHandle = mountHolonomyPreview(holonomyPreviewHost, {
   motion,
   random,
   seed,
-  shadow
+  shadow,
+  style: holonomyStyle
 })
 
 const modeForAppearance = (): OneWorksIconMode => {
@@ -128,8 +147,17 @@ const syncAppearanceSwitcher = (): void => {
 
 const syncThemeButtons = (): void => {
   for (const button of themeButtons) {
+    button.hidden = product !== 'oneworks'
     button.setAttribute('aria-pressed', String(button.dataset.themeOption === theme))
   }
+  for (const button of holonomyStyleButtons) {
+    button.hidden = product !== 'holonomy'
+    button.setAttribute(
+      'aria-pressed',
+      String(button.dataset.holonomyStyleOption === holonomyStyle)
+    )
+  }
+  themeSwitcher.setAttribute('aria-label', product === 'holonomy' ? 'Holonomy 风格' : 'One Works 主题')
 }
 
 const syncPageState = (): void => {
@@ -137,15 +165,15 @@ const syncPageState = (): void => {
   document.body.dataset.uiMode = mode
   document.body.dataset.appearance = appearance
   document.body.dataset.theme = theme
+  document.body.dataset.holonomyStyle = holonomyStyle
   document.body.dataset.product = product
   document.body.dataset.renderMode = fullscreen ? 'fullscreen' : 'normal'
   document.documentElement.style.colorScheme = mode
   previewHost.hidden = product !== 'oneworks'
   holonomyPreviewHost.hidden = product !== 'holonomy'
-  themeSwitcher.hidden = product === 'holonomy'
   completeDownloadButton.hidden = product === 'holonomy'
   previewHost.setAttribute('aria-label', `${theme} ${mode} One Works icon`)
-  holonomyPreviewHost.setAttribute('aria-label', `${mode} Holonomy icon`)
+  holonomyPreviewHost.setAttribute('aria-label', `${holonomyStyle} ${mode} Holonomy icon`)
 
   const holonomySelected = product === 'holonomy'
   productToggle.setAttribute('aria-pressed', String(holonomySelected))
@@ -181,6 +209,8 @@ const syncUrl = (): void => {
   nextParams.set('product', product)
   nextParams.set('appearance', appearance)
   nextParams.set('theme', theme)
+  nextParams.set('holonomyStyle', holonomyStyle)
+  nextParams.set('flatAccent', holonomyFlatAccent)
   nextParams.set('background', background ? '1' : '0')
   nextParams.set('motion', motion ? '1' : '0')
   nextParams.set('random', random ? '1' : '0')
@@ -206,12 +236,14 @@ const updatePreview = (): void => {
   holonomyHandle.update({
     active: product === 'holonomy',
     background,
+    flatAccent: holonomyFlatAccent,
     fullscreen,
     mode: modeForAppearance(),
     motion,
     random,
     seed,
-    shadow
+    shadow,
+    style: holonomyStyle
   })
   syncPageState()
   syncUrl()
@@ -242,6 +274,15 @@ for (const button of themeButtons) {
     const nextTheme = normalizeIconTheme(button.dataset.themeOption)
     if (nextTheme === theme) return
     theme = nextTheme
+    updatePreview()
+  })
+}
+
+for (const button of holonomyStyleButtons) {
+  button.addEventListener('click', () => {
+    const nextStyle = normalizeHolonomyPreviewStyle(button.dataset.holonomyStyleOption)
+    if (nextStyle === holonomyStyle) return
+    holonomyStyle = nextStyle
     updatePreview()
   })
 }
@@ -318,7 +359,14 @@ currentDownloadButton.addEventListener('click', () => {
       return
     }
     const nameParts = product === 'holonomy'
-      ? ['holonomy', modeForAppearance(), background ? 'background' : 'transparent', motion ? 'frame' : 'static']
+      ? [
+        'holonomy',
+        holonomyStyle,
+        ...(holonomyStyle === 'flat' ? [holonomyFlatAccent] : []),
+        modeForAppearance(),
+        background ? 'background' : 'transparent',
+        motion ? 'frame' : 'static'
+      ]
       : [
         'oneworks',
         theme,
