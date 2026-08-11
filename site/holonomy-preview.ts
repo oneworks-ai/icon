@@ -5,8 +5,9 @@ import type { HolonomyLoop, HolonomyVector } from './holonomy-geometry.js'
 
 const CANVAS_SIZE = 1024
 const CENTER = CANVAS_SIZE / 2
-const SPHERE_RADIUS = 304
-const FULLSCREEN_ICON_SCALE = 0.68
+const SPHERE_RADIUS = 369
+const GROUND_WELL_CENTER_RADIUS = 292
+const FULLSCREEN_ICON_SCALE = 0.561
 
 export interface HolonomyPreviewOptions {
   active: boolean
@@ -50,8 +51,6 @@ export interface HolonomyPalette {
   gridBack: string
   gridFront: string
   pathStops: readonly (readonly [number, string])[]
-  shadowColor: string
-  shadowFill: string
   sphereEdge: string
 }
 
@@ -73,8 +72,6 @@ const DARK_HOLO_PALETTE: HolonomyPalette = {
     [0.88, '#FFD276'],
     [1, '#FFFFFF']
   ],
-  shadowColor: 'rgba(0, 0, 0, .72)',
-  shadowFill: 'rgba(0, 0, 0, .45)',
   sphereEdge: 'rgba(255, 255, 255, .28)'
 }
 
@@ -89,15 +86,13 @@ const LIGHT_HOLO_PALETTE: HolonomyPalette = {
   gridBack: 'rgba(0, 0, 0, .2)',
   gridFront: 'rgba(0, 0, 0, .5)',
   pathStops: [
-    [0, '#111827'],
-    [0.2, '#008F9E'],
-    [0.46, '#6046E8'],
-    [0.7, '#D63FB2'],
-    [0.88, '#D88B18'],
-    [1, '#111827']
+    [0, '#3B82F6'],
+    [0.2, '#12CFE0'],
+    [0.46, '#8B5CFF'],
+    [0.7, '#F04FC8'],
+    [0.88, '#FFB52E'],
+    [1, '#3B82F6']
   ],
-  shadowColor: 'rgba(0, 0, 0, .2)',
-  shadowFill: 'rgba(0, 0, 0, .1)',
   sphereEdge: 'rgba(0, 0, 0, .36)'
 }
 
@@ -216,7 +211,6 @@ const drawHolonomyFrame = (
   backdropContext.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
   drawBackground(backdropContext, palette, options)
   drawGroundGrid(backdropContext, palette, options.fullscreen ? FULLSCREEN_ICON_SCALE : 1)
-  drawGroundShadow(context, palette, options)
 
   const grid = createSphereGrid(projection)
   drawCurveCollection(context, grid, false, palette.gridBack, 1.45, [9, 13])
@@ -257,7 +251,7 @@ const drawGroundGrid = (
   const clipTop = 740
   const nearY = CANVAS_SIZE + 64
   const lateralExtent = 30
-  const wellCenterY = CENTER + SPHERE_RADIUS * gravityScale
+  const wellCenterY = CENTER + GROUND_WELL_CENTER_RADIUS * gravityScale
   const wellRadiusX = 240 * gravityScale
   const wellRadiusY = 112 * gravityScale
   const projectGroundPoint = (lateral: number, depth: number): readonly [number, number] => {
@@ -304,22 +298,6 @@ const drawGroundGrid = (
   context.strokeStyle = groundFade
   context.lineWidth = 1.5
   context.stroke()
-  context.restore()
-}
-
-const drawGroundShadow = (
-  context: CanvasRenderingContext2D,
-  palette: HolonomyPalette,
-  options: HolonomyPreviewOptions
-): void => {
-  if (!options.shadow) return
-  context.save()
-  context.beginPath()
-  context.ellipse(CENTER, 794, 232, 48, 0, 0, Math.PI * 2)
-  context.fillStyle = palette.shadowFill
-  context.shadowBlur = 42
-  context.shadowColor = palette.shadowColor
-  context.fill()
   context.restore()
 }
 
