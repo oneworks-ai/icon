@@ -11,6 +11,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   min-width: 100%;
@@ -61,6 +65,14 @@ body[data-theme='linear'] {
 
 body[data-ui-mode='dark'][data-theme='linear'] {
   background: #080a0d;
+}
+
+body[data-product='holonomy'] {
+  background: #dce8eb;
+}
+
+body[data-product='holonomy'][data-ui-mode='dark'] {
+  background: #000;
 }
 
 button,
@@ -316,6 +328,29 @@ body[data-ui-mode='dark'] .iconButton:hover {
 
 .fullscreenExitIcon {
   display: none;
+}
+
+.productToggle[aria-pressed='true'] {
+  color: #075d65;
+  border-color: rgba(102, 235, 229, .46);
+  background:
+    radial-gradient(circle at 30% 24%, rgba(216, 255, 252, .84), rgba(216, 255, 252, 0) 42%),
+    linear-gradient(135deg, rgba(223, 255, 252, .8), rgba(93, 208, 205, .56));
+  box-shadow:
+    0 14px 32px rgba(20, 100, 105, .22),
+    0 1px 0 rgba(255, 255, 255, .68) inset;
+}
+
+body[data-ui-mode='dark'] .productToggle[aria-pressed='true'] {
+  color: #c9fffa;
+  border-color: rgba(120, 244, 234, .28);
+  background:
+    radial-gradient(circle at 30% 24%, rgba(120, 244, 234, .24), rgba(120, 244, 234, 0) 42%),
+    linear-gradient(135deg, rgba(13, 77, 80, .88), rgba(2, 22, 27, .82));
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, .42),
+    0 0 24px rgba(120, 244, 234, .1),
+    0 1px 0 rgba(255, 255, 255, .14) inset;
 }
 
 .fullscreenToggle[aria-pressed='true'] .fullscreenEnterIcon {
@@ -662,7 +697,8 @@ body[data-ui-mode='dark'] .switch input:checked + .switchTrack {
   justify-items: center;
 }
 
-.mobiusLoader {
+.mobiusLoader,
+.holonomyLoader {
   --size: clamp(220px, 34vw, 300px);
   position: relative;
   width: var(--size);
@@ -676,7 +712,8 @@ body[data-ui-mode='dark'] .switch input:checked + .switchTrack {
     height 420ms cubic-bezier(.22, 1, .36, 1);
 }
 
-.mobiusCanvas {
+.mobiusCanvas,
+.holonomyCanvas {
   position: absolute;
   inset: 0;
   display: block;
@@ -692,6 +729,21 @@ body[data-ui-mode='dark'] .switch input:checked + .switchTrack {
     border-radius 420ms cubic-bezier(.22, 1, .36, 1),
     box-shadow 420ms cubic-bezier(.22, 1, .36, 1),
     filter 420ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.holonomyBackdropCanvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 28px;
+}
+
+.holonomyCanvas {
+  z-index: 1;
 }
 
 .mobiusLoader.mode-dark .mobiusCanvas {
@@ -749,12 +801,26 @@ body[data-ui-mode='dark'] .switch input:checked + .switchTrack {
     0 0 44px rgba(205, 218, 227, .1);
 }
 
-.mobiusLoader.no-bg .mobiusCanvas {
+.holonomyLoader.mode-light .holonomyCanvas {
+  box-shadow:
+    0 26px 60px rgba(0, 0, 0, .24),
+    0 0 0 1px rgba(255, 255, 255, .1);
+}
+
+.holonomyLoader.mode-dark .holonomyCanvas {
+  box-shadow:
+    0 34px 78px rgba(0, 0, 0, .72),
+    0 0 0 1px rgba(164, 224, 235, .12);
+}
+
+.mobiusLoader.no-bg .mobiusCanvas,
+.holonomyLoader.no-bg .holonomyCanvas {
   box-shadow: none;
   filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .18));
 }
 
-.mobiusLoader.no-shadow .mobiusCanvas {
+.mobiusLoader.no-shadow .mobiusCanvas,
+.holonomyLoader.no-shadow .holonomyCanvas {
   box-shadow: none !important;
   filter: none !important;
 }
@@ -765,17 +831,34 @@ body[data-render-mode='fullscreen'] {
 
 body[data-render-mode='fullscreen'] .stage,
 body[data-render-mode='fullscreen'] .panel,
-body[data-render-mode='fullscreen'] .mobiusLoader {
+body[data-render-mode='fullscreen'] .mobiusLoader,
+body[data-render-mode='fullscreen'] .holonomyLoader {
   width: 100vw !important;
   height: 100vh !important;
   min-height: 100vh !important;
   aspect-ratio: auto !important;
 }
 
-body[data-render-mode='fullscreen'] .mobiusCanvas {
+body[data-render-mode='fullscreen'] .mobiusCanvas,
+body[data-render-mode='fullscreen'] .holonomyCanvas {
   border-radius: 0;
   box-shadow: none !important;
   filter: none !important;
+}
+
+body[data-render-mode='fullscreen'] .holonomyCanvas {
+  inset: 50% auto auto 50%;
+  width: var(--holonomy-fullscreen-size);
+  height: var(--holonomy-fullscreen-size);
+  transform: translate(-50%, -50%);
+}
+
+body[data-render-mode='fullscreen'] .holonomyBackdropCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
 }
 
 body[data-render-mode='fullscreen'] .controls {
@@ -878,7 +961,8 @@ body[data-render-mode='fullscreen'][data-ui-mode='dark'] .controls {
     min-height: 270px;
   }
 
-  .mobiusLoader {
+  .mobiusLoader,
+  .holonomyLoader {
     --size: min(260px, 68vw);
   }
 }

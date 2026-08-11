@@ -16,6 +16,8 @@ import type {
   OneWorksIconTheme
 } from '../src/types.js'
 
+import { mountHolonomyPreview } from './holonomy-preview.js'
+
 const PACKAGE_SIZE = 1024
 const PACKAGE_MODES = ['light', 'dark'] as const satisfies readonly OneWorksIconMode[]
 const PACKAGE_BACKGROUNDS = [
@@ -27,6 +29,8 @@ type ZipFile = {
   data: Uint8Array
   name: string
 }
+
+type IconProduct = 'holonomy' | 'oneworks'
 
 const requireElement = <ElementType extends Element>(selector: string): ElementType => {
   const element = document.querySelector<ElementType>(selector)
@@ -40,7 +44,11 @@ const parseBooleanParam = (value: string | null, fallback: boolean): boolean => 
   return fallback
 }
 
+const normalizeIconProduct = (value: string | null): IconProduct =>
+  value === 'holonomy' || value === 'holo' ? 'holonomy' : 'oneworks'
+
 const params = new URLSearchParams(window.location.search)
+let product = normalizeIconProduct(params.get('product'))
 let appearance = normalizeIconAppearance(params.get('appearance') ?? DEFAULT_ICON_APPEARANCE)
 let theme = normalizeIconTheme(params.get('theme') ?? DEFAULT_ICON_THEME)
 let background = parseBooleanParam(params.get('background') ?? params.get('bg'), true)
@@ -53,6 +61,8 @@ let appearanceExpanded = false
 let packageDownloadInProgress = false
 
 const previewHost = requireElement<HTMLElement>('[data-icon-preview]')
+const holonomyPreviewHost = requireElement<HTMLElement>('[data-holonomy-preview]')
+const themeSwitcher = requireElement<HTMLElement>('.themeSwitcher')
 const appearanceSwitcher = requireElement<HTMLElement>('.appearanceSwitcher')
 const appearanceButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-appearance-option]'))
 const themeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-option]'))
@@ -60,6 +70,8 @@ const backgroundToggle = requireElement<HTMLInputElement>('[data-background]')
 const motionToggle = requireElement<HTMLInputElement>('[data-motion]')
 const randomToggle = requireElement<HTMLInputElement>('[data-random]')
 const shadowToggle = requireElement<HTMLInputElement>('[data-shadow]')
+const productToggle = requireElement<HTMLButtonElement>('[data-product-toggle]')
+const githubButton = requireElement<HTMLAnchorElement>('[data-github]')
 const fullscreenButton = requireElement<HTMLButtonElement>('[data-fullscreen]')
 const completeDownloadButton = requireElement<HTMLButtonElement>('[data-download-all]')
 const currentDownloadButton = requireElement<HTMLButtonElement>('[data-download-current]')
@@ -78,13 +90,28 @@ const handle = mountOneWorksIconLoader(previewHost, {
   background: background ? 'textured' : 'transparent',
   canvasClassName: 'mobiusCanvas',
   fullscreen,
-  motion,
+  motion: product === 'oneworks' && motion,
   random,
   seed,
   shadow,
   theme
 })
 seed = handle.seed
+
+const holonomyHandle = mountHolonomyPreview(holonomyPreviewHost, {
+  active: product === 'holonomy',
+  background,
+  fullscreen,
+  mode: appearance === 'light' || appearance === 'dark'
+    ? appearance
+    : prefersDark.matches
+    ? 'dark'
+    : 'light',
+  motion,
+  random,
+  seed,
+  shadow
+})
 
 const modeForAppearance = (): OneWorksIconMode => {
   if (appearance === 'light' || appearance === 'dark') return appearance
@@ -110,9 +137,30 @@ const syncPageState = (): void => {
   document.body.dataset.uiMode = mode
   document.body.dataset.appearance = appearance
   document.body.dataset.theme = theme
+  document.body.dataset.product = product
   document.body.dataset.renderMode = fullscreen ? 'fullscreen' : 'normal'
   document.documentElement.style.colorScheme = mode
+  previewHost.hidden = product !== 'oneworks'
+  holonomyPreviewHost.hidden = product !== 'holonomy'
+  themeSwitcher.hidden = product === 'holonomy'
+  completeDownloadButton.hidden = product === 'holonomy'
   previewHost.setAttribute('aria-label', `${theme} ${mode} One Works icon`)
+  holonomyPreviewHost.setAttribute('aria-label', `${mode} Holonomy icon`)
+
+  const holonomySelected = product === 'holonomy'
+  productToggle.setAttribute('aria-pressed', String(holonomySelected))
+  productToggle.setAttribute(
+    'aria-label',
+    holonomySelected ? '切换到 One Works 图标界面' : '切换到 Holonomy 图标界面'
+  )
+  productToggle.title = holonomySelected ? 'One Works' : 'Holonomy'
+  githubButton.href = holonomySelected
+    ? 'https://github.com/oneworks-ai/holonomy'
+    : 'https://github.com/oneworks-ai/icon'
+  githubButton.setAttribute(
+    'aria-label',
+    holonomySelected ? '打开 Holonomy GitHub 仓库' : '打开 Icon GitHub 仓库'
+  )
 
   const fullscreenLabel = fullscreen ? '退出全屏渲染模式' : '进入全屏渲染模式'
   fullscreenButton.setAttribute('aria-pressed', String(fullscreen))
@@ -130,6 +178,7 @@ const syncUrl = (): void => {
   nextParams.delete('industrial')
   nextParams.delete('bg')
   nextParams.delete('size')
+  nextParams.set('product', product)
   nextParams.set('appearance', appearance)
   nextParams.set('theme', theme)
   nextParams.set('background', background ? '1' : '0')
@@ -147,13 +196,23 @@ const updatePreview = (): void => {
     appearance,
     background: background ? 'textured' : 'transparent',
     fullscreen,
-    motion,
+    motion: product === 'oneworks' && motion,
     random,
     seed,
     shadow,
     theme
   })
   seed = handle.seed
+  holonomyHandle.update({
+    active: product === 'holonomy',
+    background,
+    fullscreen,
+    mode: modeForAppearance(),
+    motion,
+    random,
+    seed,
+    shadow
+  })
   syncPageState()
   syncUrl()
 }
@@ -164,6 +223,19 @@ const announce = (message: string): void => {
     if (statusMessage.textContent === message) statusMessage.textContent = ''
   }, 1800)
 }
+
+productToggle.addEventListener('click', () => {
+  const toggle = () => {
+    product = product === 'oneworks' ? 'holonomy' : 'oneworks'
+    updatePreview()
+    announce(product === 'holonomy' ? '已切换到 Holonomy 图标' : '已切换到 One Works 图标')
+  }
+  if (document.startViewTransition != null && !prefersReducedMotion.matches) {
+    document.startViewTransition(toggle)
+  } else {
+    toggle()
+  }
+})
 
 for (const button of themeButtons) {
   button.addEventListener('click', () => {
@@ -238,21 +310,25 @@ fullscreenButton.addEventListener('click', () => {
 })
 
 currentDownloadButton.addEventListener('click', () => {
-  handle.redraw()
-  handle.canvas.toBlob((blob) => {
+  const currentHandle = product === 'holonomy' ? holonomyHandle : handle
+  currentHandle.redraw()
+  currentHandle.canvas.toBlob((blob) => {
     if (blob == null) {
       announce('当前图标导出失败')
       return
     }
-    downloadBlob(
-      blob,
-      fileSafeName([
+    const nameParts = product === 'holonomy'
+      ? ['holonomy', modeForAppearance(), background ? 'background' : 'transparent', motion ? 'frame' : 'static']
+      : [
         'oneworks',
         theme,
         modeForAppearance(),
         background ? 'background' : 'transparent',
         motion ? 'frame' : 'static'
-      ]) + '.png'
+      ]
+    downloadBlob(
+      blob,
+      fileSafeName(nameParts) + '.png'
     )
     announce('已下载当前图标')
   }, 'image/png')
