@@ -68,7 +68,7 @@ body[data-ui-mode='dark'][data-theme='linear'] {
 }
 
 body[data-product='holonomy'] {
-  background: #dce8eb;
+  background: #f1f1ed;
 }
 
 body[data-product='holonomy'][data-ui-mode='dark'] {
